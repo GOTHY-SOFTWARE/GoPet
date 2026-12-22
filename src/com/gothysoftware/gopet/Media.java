@@ -141,18 +141,18 @@ final class Media {
 
     static final class Viewer extends Screen {
         private final String mission;
-        private final boolean owner;
+        private final boolean canEdit;
         private final JSONObject file;
 
-        Viewer(String mission, boolean owner, JSONObject file) {
+        Viewer(String mission, boolean canEdit, JSONObject file) {
             this.mission = mission;
-            this.owner = owner;
+            this.canEdit = canEdit;
             this.file = file;
         }
 
         @Override void build() {
             boolean video = file.optString("type").equals("video");
-            if (owner || file.optBoolean("mine")) {
+            if (canEdit || file.optBoolean("mine")) {
                 barButton(Art.TRASH, "Borrar", () -> a.push(new Confirm(video ? "¿Borrar este video?" : "¿Borrar esta foto?", "No se puede deshacer.", "Sí, borrar",
                         s -> s.send("DELETE", "/missions/" + mission + "/media/" + file.optString("id"), null, data -> a.pop(2)))));
             }

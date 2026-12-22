@@ -170,7 +170,7 @@ final class Art {
     /** Dibuja la huella dentro de un círculo de radio r. */
     static void paw(Canvas c, Paint p, float cx, float cy, float r, float angle) {
         Matrix m = new Matrix();
-        m.setTranslate(-12, -12.3f);
+        m.setTranslate(-12, -11.725f); // el centro de la huella
         m.postScale(r / 12f, r / 12f);
         m.postRotate(angle);
         m.postTranslate(cx, cy);
@@ -304,7 +304,7 @@ final class Art {
 
         QrCode(Context c) {
             super(c);
-            setContentDescription("Código QR para conectar a quien cuida");
+            setContentDescription("Código QR para sumarse");
         }
 
         void set(JSONArray rows) { this.rows = rows; invalidate(); }

@@ -20,9 +20,9 @@ final class Entry {
             logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
             body.addView(logo, Ui.lp(104, 104, 0, 0, 0, 0, 12));
             title("Hola, soy GoPet");
-            hint(Prefs.invite() == null ? "Las tareas de tus mascotas, tildadas en el momento." : "Entrá a tu cuenta y te conecto con la misión del QR.");
+            hint(Prefs.invite() == null ? "El cuidado de las mascotas, tildado en el momento." : "Entrá a tu cuenta y te conecto con la misión del QR.");
             body.addView(new View(a), Ui.lp(1, 12, 1, 0, 0, 0, 0));
-            option(Art.HEART, "Dejo a mis mascotas", "Armo las tareas y me avisan", null, () -> a.push(new Email("owner")));
+            option(Art.HEART, "Encargo el cuidado", "Armo las tareas y me avisan", null, () -> a.push(new Email("owner")));
             option(Art.WALK, "Cuido mascotas", "Tildo lo que voy haciendo", null, () -> a.push(new Email("carer")));
         }
     }
@@ -105,7 +105,7 @@ final class Entry {
 
         @Override void build() {
             title("¿Cómo te llamás?");
-            hint(role.equals("owner") ? "Así te va a ver quien cuide a tus mascotas." : "Así te va a ver el dueño de las mascotas.");
+            hint(role.equals("owner") ? "Así te van a ver las personas que invites." : "Así te va a ver quien te encarga las mascotas.");
             input = field("Tu nombre", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS, 60, this::next);
             primary("Crear mi cuenta", this::next);
         }

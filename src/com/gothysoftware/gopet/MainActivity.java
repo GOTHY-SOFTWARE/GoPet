@@ -207,7 +207,7 @@ public final class MainActivity extends Activity {
         Prefs.logout();
         LiveService.sync(this);
         getSystemService(NotificationManager.class).cancelAll();
-        Photos.clear(this);
+        Photos.clear();
         start();
     }
 

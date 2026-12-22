@@ -8,7 +8,6 @@ import android.graphics.BitmapFactory;
 import android.graphics.Matrix;
 import android.media.ExifInterface;
 import android.net.Uri;
-import android.net.http.HttpResponseCache;
 import android.provider.MediaStore;
 import android.util.LruCache;
 import android.widget.ImageView;
@@ -23,6 +22,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.Arrays;
+import java.util.UUID;
 
 /** Sacar, elegir, achicar y mostrar fotos y videos. */
 final class Photos {
@@ -184,26 +187,75 @@ final class Photos {
         @Override protected int sizeOf(String key, Bitmap b) { return b.getByteCount(); }
     };
 
-    /** Guarda en el celular lo ya bajado, para no gastar datos de nuevo. */
-    static void installCache(Context c) {
-        try {
-            HttpResponseCache.install(new File(c.getCacheDir(), "http"), 60 * 1024 * 1024);
-        } catch (IOException e) {
-            // Sin lugar: se baja cada vez.
+    private static final long MAX_SAVED = 60 * 1024 * 1024;
+    private static final Object disk = new Object();
+    private static File saved;
+    /** Cambia al salir de la cuenta: lo que se estaba bajando ya no se guarda. */
+    private static volatile int account;
+
+    /** Las fotos ya bajadas quedan en el celular, para no gastar datos de nuevo. */
+    static void init(Context c) {
+        saved = new File(c.getCacheDir(), "photos");
+        Api.pool.execute(() -> {
+            erase(new File(c.getCacheDir(), "http")); // así se guardaban en la 1.0
+            synchronized (disk) { trim(); }
+        });
+    }
+
+    static void clear() {
+        account++;
+        memory.evictAll();
+        Api.pool.execute(() -> { synchronized (disk) { erase(saved); } });
+    }
+
+    private static void erase(File f) {
+        File[] inside = f.listFiles();
+        if (inside != null) for (File one : inside) erase(one);
+        f.delete();
+    }
+
+    /** Si ocupan mucho, se van las que hace más que no se miran. */
+    private static void trim() {
+        File[] all = saved.listFiles();
+        if (all == null) return;
+        long total = 0;
+        for (File f : all) total += f.length();
+        if (total <= MAX_SAVED) return;
+        Arrays.sort(all, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
+        for (File f : all) {
+            if (total <= MAX_SAVED / 2) return;
+            total -= f.length();
+            f.delete();
         }
     }
 
-    static void clear(Context c) {
-        memory.evictAll();
-        HttpResponseCache cache = HttpResponseCache.getInstalled();
-        Api.pool.execute(() -> {
-            try {
-                if (cache != null) cache.delete();
-            } catch (IOException e) {
-                // Android lo borra cuando necesite lugar.
+    /** La foto, del celular o de internet (fuera del hilo principal). */
+    private static byte[] fetch(String url, int who) throws IOException {
+        File file = new File(saved, UUID.nameUUIDFromBytes(url.getBytes(StandardCharsets.UTF_8)).toString());
+        synchronized (disk) {
+            if (file.exists()) {
+                file.setLastModified(System.currentTimeMillis());
+                return Files.readAllBytes(file.toPath());
             }
-            installCache(c.getApplicationContext());
-        });
+        }
+        HttpURLConnection c = Api.open("GET", url);
+        byte[] bytes;
+        try {
+            bytes = Api.all(c.getInputStream());
+        } finally {
+            c.disconnect();
+        }
+        synchronized (disk) {
+            if (who == account && (saved.isDirectory() || saved.mkdirs())) {
+                try {
+                    Files.write(file.toPath(), bytes);
+                    trim();
+                } catch (IOException e) {
+                    file.delete(); // sin lugar: se baja cada vez
+                }
+            }
+        }
+        return bytes;
     }
 
     static void into(ImageView view, String url, int side, Runnable failed) {
@@ -214,12 +266,11 @@ final class Photos {
             view.setImageBitmap(ready);
             return;
         }
+        int who = account;
         Api.pool.execute(() -> {
             Bitmap b = null;
-            HttpURLConnection c = null;
             try {
-                c = Api.open("GET", url);
-                byte[] bytes = Api.all(c.getInputStream());
+                byte[] bytes = fetch(url, who);
                 BitmapFactory.Options o = new BitmapFactory.Options();
                 o.inJustDecodeBounds = true;
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.length, o);
@@ -228,12 +279,10 @@ final class Photos {
                 b = BitmapFactory.decodeByteArray(bytes, 0, bytes.length, o);
             } catch (IOException e) {
                 // Se avisa abajo.
-            } finally {
-                if (c != null) c.disconnect();
             }
             Bitmap result = b;
             Api.main.post(() -> {
-                if (result != null) memory.put(key, result);
+                if (result != null && who == account) memory.put(key, result);
                 if (!key.equals(view.getTag())) return;
                 if (result != null) view.setImageBitmap(result);
                 else if (failed != null) failed.run();

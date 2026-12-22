@@ -9,7 +9,9 @@ import android.view.Gravity;
 import android.view.View;
 import android.widget.EditText;
 
-/** Quien cuida se conecta a la misión: escanea el QR o escribe el código. */
+import org.json.JSONObject;
+
+/** Entrar a una misión, para cuidar o del lado del dueño: se escanea el QR o se escribe el código. */
 final class Join {
     private Join() {}
 
@@ -20,7 +22,7 @@ final class Join {
         @Override void build() {
             if (!a.has(Manifest.permission.CAMERA)) {
                 title("Necesito la cámara");
-                hint("Es para leer el QR que te muestra el dueño.");
+                hint("Es para leer el QR que te muestran.");
                 primary("Permitir la cámara", () -> {
                     // Si ya dijo que no dos veces, Android no vuelve a preguntar: se abre el ajuste.
                     if (asked && !a.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)) {
@@ -36,7 +38,7 @@ final class Join {
             hidden(); // si había otra vista previa, se cierra
             title("Apuntá al QR");
             scanner = new Scanner(a, code -> { if (a.isTop(this)) found(code); }, () -> { if (a.isTop(this)) error("No se pudo abrir la cámara. Escribí el código."); });
-            scanner.setContentDescription("Cámara. Apuntá al código QR del dueño.");
+            scanner.setContentDescription("Cámara. Apuntá al código QR.");
             Ui.role(scanner, "android.view.View", null);
             body.addView(scanner, Ui.lp(Ui.FULL, 0, 1, 0, 20, 0, 0));
             secondary("Escribir el código", () -> a.replace(new Type()));
@@ -100,7 +102,15 @@ final class Join {
         }
     }
 
-    private static void done(MainActivity a, org.json.JSONObject data) {
-        a.home(new Day(data.optJSONObject("mission").optString("id"), "today"));
+    private static void done(MainActivity a, JSONObject data) {
+        JSONObject mission = data.optJSONObject("mission");
+        boolean owner = mission.optString("role").equals("owner");
+        if (owner) {
+            Prefs.hasMissions(true);
+            LiveService.sync(a);
+        }
+        // Con varias se muestran todas; y si falta preguntar por los avisos, lo hace el inicio.
+        boolean many = data.optJSONArray("missions") != null && data.optJSONArray("missions").length() > 1;
+        a.home(many || owner && Setup.Notify.needed(a) ? null : new Day(mission.optString("id"), "today"));
     }
 }

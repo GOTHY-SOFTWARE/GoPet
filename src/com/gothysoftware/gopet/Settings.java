@@ -107,7 +107,7 @@ final class Settings extends Screen {
             title(Prefs.userName());
             hint(Prefs.userEmail());
             boolean owner = Prefs.owner();
-            option(Art.SWAP, owner ? "Ahora voy a cuidar" : "Ahora dejo a mis mascotas", owner ? "Para escanear el QR de otra persona" : "Para armar tus propias tareas", null,
+            option(Art.SWAP, owner ? "Ahora voy a cuidar" : "Ahora encargo el cuidado", owner ? "Para escanear el QR de otra persona" : "Para armar misiones y seguirlas", null,
                     () -> send("PATCH", "/me", Api.json("role", owner ? "carer" : "owner"), data -> {
                         Prefs.saveUser(data.optJSONObject("user"));
                         a.home(null);

@@ -23,12 +23,45 @@ final class Setup {
         return times == 1 ? "Una vez por día" : times + " veces por día";
     }
 
+    /** La persona creó la misión: además de modificarla, la comparte y la borra. */
+    static boolean creator(JSONObject mission) { return mission.optString("access").equals("owner"); }
+    /** La creó o la invitaron a modificarla. */
+    static boolean canEdit(JSONObject mission) { return creator(mission) || mission.optString("access").equals("edit"); }
+
+    /** Huella grande de "listo". */
+    static void stamp(Screen s) {
+        Art.Stamp ok = new Art.Stamp(s.a, true);
+        ok.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        s.body.addView(ok, Ui.lp(120, 120, 0, 0, 20, 0, 16));
+    }
+
+    /** El QR y, abajo, el código para escribirlo a mano. `invite` null = todavía cargando. */
+    static void qr(Screen s, JSONObject invite) {
+        Art.QrCode qr = new Art.QrCode(s.a);
+        LinearLayout holder = Ui.row(s.a);
+        holder.setGravity(Gravity.CENTER);
+        holder.addView(qr, Ui.lp(Ui.FULL, Ui.WRAP, 0, 0, 0, 0, 0));
+        s.body.addView(holder, Ui.lp(Ui.FULL, Ui.WRAP, 0, 0, 20, 0, 0));
+        if (invite == null) return;
+        qr.set(invite.optJSONArray("qr"));
+        String code = invite.optString("code");
+        TextView t = Ui.bold(s.a, code.substring(0, 4) + " " + code.substring(4), 26, Ui.TEXT);
+        t.setGravity(Gravity.CENTER);
+        t.setLetterSpacing(0.1f);
+        t.setContentDescription("Código para escribir a mano: " + code.replaceAll("(.)", "$1 "));
+        s.body.addView(t, Ui.top(14));
+    }
+
+    static void send(MainActivity a, String text) {
+        a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text + "\nSirve una sola vez y vence en un día."), "Mandar el código"));
+    }
+
     static final class MissionName extends Screen {
         private EditText input;
 
         @Override void build() {
             title("¿Qué nombre le ponemos?");
-            hint("Es para reconocer la misión, por ejemplo “Los perros de casa”.");
+            hint("Lo ves solo vos. A quienes invites les figura “Misión de " + Prefs.userName() + "”.");
             input = field("Nombre", "", NAME, 60, this::next);
             primary("Seguir", this::next);
         }
@@ -371,39 +404,18 @@ final class Setup {
 
         @Override void build() {
             if (connected != null) {
-                Art.Stamp ok = new Art.Stamp(a, true);
-                ok.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-                body.addView(ok, Ui.lp(120, 120, 0, 0, 20, 0, 16));
+                stamp(this);
                 title(connected + " ya está conectado");
-                hint("Ve las tareas de " + mission.optString("name") + " y te aviso cuando las tilde.");
+                hint("Ya ve las tareas, y te aviso cuando las tilde.");
                 primary("Ver las tareas", this::finish);
                 return;
             }
             title("Que escaneen este QR");
             hint("Quien cuida abre GoPet y lo escanea. Sirve una sola vez.");
-            Art.QrCode qr = new Art.QrCode(a);
-            LinearLayout.LayoutParams center = Ui.lp(Ui.FULL, Ui.WRAP, 0, 0, 20, 0, 0);
-            LinearLayout holder = Ui.row(a);
-            holder.setGravity(Gravity.CENTER);
-            holder.addView(qr, Ui.lp(Ui.FULL, Ui.WRAP, 0, 0, 0, 0, 0));
-            body.addView(holder, center);
-            if (invite != null) {
-                qr.set(invite.optJSONArray("qr"));
-                String code = invite.optString("code");
-                TextView t = Ui.bold(a, code.substring(0, 4) + " " + code.substring(4), 26, Ui.TEXT);
-                t.setGravity(Gravity.CENTER);
-                t.setLetterSpacing(0.1f);
-                t.setContentDescription("Código para escribir a mano: " + code.replaceAll("(.)", "$1 "));
-                body.addView(t, Ui.top(14));
-            }
-            primary("Mandar el código", this::share);
+            qr(this, invite);
+            // El nombre de la misión lo ve solo quien la creó: no va en el mensaje.
+            primary("Mandar el código", () -> { if (invite != null) Setup.send(a, "Sumate a cuidar en GoPet con este código: " + invite.optString("code")); });
             secondary(first ? "Listo" : "Volver", this::finish);
-        }
-
-        private void share() {
-            if (invite == null) return;
-            String text = "Sumate a “" + mission.optString("name") + "” en GoPet con este código: " + invite.optString("code") + "\nSirve una sola vez y vence en un día.";
-            a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Mandar el código"));
         }
 
         private void finish() {
@@ -444,15 +456,30 @@ final class Setup {
             title(mission.optString("name"));
             JSONArray pets = mission.optJSONArray("pets"), carers = mission.optJSONArray("carers");
             if (!mission.optString("role").equals("owner")) {
-                hint("De " + mission.optString("ownerName") + ". " + AddPet.names(pets) + ".");
+                hint("Cuidás a " + AddPet.names(pets) + ".");
                 secondary("Dejar de cuidar", () -> a.push(new Confirm("¿Dejar esta misión?", "No vas a ver más sus tareas. Para volver vas a necesitar otro QR.", "Sí, dejarla",
                         s -> s.send("DELETE", "/missions/" + id + "/carers/me", null, data -> a.home(null)))));
+                return;
+            }
+            Runnable leave = () -> a.push(new Confirm("¿Dejar esta misión?", "No la vas a ver más ni te van a llegar los avisos. Para volver vas a necesitar otro QR.", "Sí, dejarla",
+                    s -> s.send("DELETE", "/missions/" + id + "/members/me", null, data -> a.home(null))));
+            if (!canEdit(mission)) {
+                hint((pets.length() == 0 ? "" : AddPet.names(pets) + ".\n") + "Podés mirar las tareas y te llegan los avisos.");
+                if (!mission.isNull("link")) option(Art.PHONE, "Enlace para mirar", "Para verlas en la web, sin la app", null, () -> a.push(new Share.Link(id, mission)));
+                secondary("Dejar de verla", leave);
                 return;
             }
             int tasks = mission.optJSONArray("tasks").length();
             option(Art.LIST, "Tareas", tasks == 0 ? "Todavía no hay" : tasks == 1 ? "1 tarea" : tasks + " tareas", null, () -> a.push(new Tasks(mission, false)));
             option(Art.DOG, "Mascotas", pets.length() == 0 ? "Todavía no hay" : AddPet.names(pets), null, () -> a.push(new Pets(id)));
             option(Art.PERSON, "Quién cuida", carers.length() == 0 ? "Todavía nadie" : AddPet.names(carers), null, () -> a.push(new People(id)));
+            option(Art.PHONE, "Enlace para mirar", mission.isNull("link") ? "Para verla en la web, sin la app" : "Creado", null, () -> a.push(new Share.Link(id, mission)));
+            if (!creator(mission)) {
+                secondary("Dejar de verla", leave);
+                return;
+            }
+            JSONArray members = mission.optJSONArray("members");
+            option(Art.HEART, "Con quién la compartís", members.length() == 0 ? "Con nadie más" : AddPet.names(members), null, () -> a.push(new Share.Members(id)));
             option(Art.TRASH, "Borrar la misión", null, null, () -> a.push(new Confirm("¿Borrar “" + mission.optString("name") + "”?", "Se borran las tareas, el historial, las fotos y los videos. No se puede deshacer.", "Sí, borrar todo",
                     s -> s.send("DELETE", "/missions/" + id, null, data -> a.home(null)))));
         }

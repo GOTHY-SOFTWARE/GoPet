@@ -51,6 +51,7 @@ class Day extends Screen {
 
     boolean editable() { return data != null && data.optBoolean("editable"); }
     boolean owner() { return data != null && data.optJSONObject("mission").optString("role").equals("owner"); }
+    boolean canEdit() { return data != null && Setup.canEdit(data.optJSONObject("mission")); }
 
     /** Tilda o destilda: la huella cae al instante y, si falla, vuelve atrás. */
     void tick(JSONObject item, Art.Stamp stamp) {
@@ -86,7 +87,7 @@ class Day extends Screen {
             return;
         }
         JSONObject m = data.optJSONObject("mission");
-        barButton(owner() ? Art.LIST : Art.PERSON, owner() ? "Tareas, mascotas y quién cuida" : "Sobre la misión", () -> a.push(new Setup.Menu(mission)));
+        barButton(canEdit() ? Art.LIST : Art.PERSON, canEdit() ? "Tareas, mascotas y quién cuida" : "Sobre la misión", () -> a.push(new Setup.Menu(mission)));
         title(m.optString("name"));
 
         LinearLayout nav = Ui.row(a);
@@ -125,7 +126,7 @@ class Day extends Screen {
         }
 
         if (editable()) primary("Foto o video del día", () -> a.push(new Media.Source(new Photos.Target(mission, data.optString("day"), null, 0))));
-        else if (owner() && items.length() == 0 && current.equals(today)) primary("Agregar tareas", this::addTasks);
+        else if (canEdit() && items.length() == 0 && current.equals(today)) primary("Agregar tareas", this::addTasks);
     }
 
     private void addTasks() {
@@ -215,7 +216,7 @@ class Day extends Screen {
         LinearLayout row = Ui.row(a);
         for (int i = 0; i < media.length(); i++) {
             JSONObject file = media.optJSONObject(i);
-            row.addView(Media.thumb(a, file, () -> a.push(new Media.Viewer(mission, owner(), file))), Ui.lp(112, 112, 0, 0, 0, 10, 0));
+            row.addView(Media.thumb(a, file, () -> a.push(new Media.Viewer(mission, canEdit(), file))), Ui.lp(112, 112, 0, 0, 0, 10, 0));
         }
         HorizontalScrollView scroll = new HorizontalScrollView(a);
         scroll.setHorizontalScrollBarEnabled(false);
@@ -248,7 +249,7 @@ class Day extends Screen {
             JSONObject item = item();
             if (item == null) {
                 title("Esta tarea cambió");
-                hint("El dueño la modificó. Volvé a la lista para ver cómo quedó.");
+                hint("La modificaron. Volvé a la lista para ver cómo quedó.");
                 primary("Volver", () -> a.pop(1));
                 return;
             }
