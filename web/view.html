@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoPet</title>
+  <meta name="description" content="Mirá cómo va el cuidado de las mascotas.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta property="og:title" content="GoPet">
+  <meta property="og:description" content="Mirá cómo va el cuidado de las mascotas.">
+  <meta name="theme-color" content="#EAF2EC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F2620" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="page" hidden>
+    <header>
+      <h1 id="name"></h1>
+      <ul id="pets" aria-label="Mascotas"></ul>
+      <nav aria-label="Día">
+        <h2 id="day" aria-live="polite"></h2>
+        <button id="prev" type="button" aria-label="Día anterior"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12 14.5 18"/></svg></button>
+        <button id="next" type="button" aria-label="Día siguiente"><svg viewBox="0 0 24 24"><path d="M9.5 6 15.5 12 9.5 18"/></svg></button>
+      </nav>
+      <div id="trail" aria-hidden="true"></div>
+      <p id="progress" aria-live="polite"></p>
+    </header>
+    <div id="list"></div>
+    <p id="state" role="status"></p>
+  </main>
+  <main id="message">
+    <img src="/icon.svg" alt="" width="104" height="104">
+    <h1 id="messageTitle">Buscando las tareas…</h1>
+    <p id="messageText"></p>
+    <button id="retry" type="button" class="primary" hidden>Probar de nuevo</button>
+  </main>
+  <dialog id="viewer" aria-label="Foto o video">
+    <div id="file"></div>
+    <p id="caption"></p>
+    <button id="close" type="button" class="primary">Cerrar</button>
+  </dialog>
+  <noscript>Para ver las tareas hace falta JavaScript.</noscript>
+</body>
+</html>

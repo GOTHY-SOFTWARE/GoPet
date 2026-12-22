@@ -42,8 +42,14 @@ Android solo acepta una actualización si está firmada con la misma clave.
 
 ## La web
 
-`web/` es la página del enlace para mirar: HTML, CSS y JavaScript, sin compilar. Vercel publica en
-https://gopet-web.vercel.app lo que llega a `main`. Si cambia de dominio, hay que actualizar `GOPET_WEB_URL` y los
+`web/` se publica sola en https://gopet.gothy.xyz (Vercel) con lo que llega a `main`. Es HTML, CSS y
+JavaScript, sin compilar:
+
+- `index.html`: la portada. `/GoPet.apk` baja siempre el APK del último release, así que el archivo del
+  release tiene que llamarse `GoPet.apk`.
+- `view.html`: el enlace para mirar una misión, en `/v/<código>`.
+
+Si cambia de dominio, hay que actualizar `GOPET_WEB_URL` y los
 `origins` de GoPet en PranaAPI.
 
 Para probarla contra la API local:

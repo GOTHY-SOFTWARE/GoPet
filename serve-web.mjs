@@ -7,7 +7,8 @@ const dir = path.join(import.meta.dirname, 'web');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml' };
 createServer((req, res) => {
   const name = new URL(req.url, 'http://localhost').pathname;
-  const file = path.join(dir, name === '/' || name.startsWith('/v/') ? 'index.html' : path.basename(name));
+  if (name === '/GoPet.apk') return res.writeHead(307, { Location: 'https://github.com/GOTHY-SOFTWARE/GoPet/releases/latest/download/GoPet.apk' }).end();
+  const file = path.join(dir, name === '/' ? 'index.html' : name.startsWith('/v/') ? 'view.html' : path.basename(name));
   if (!existsSync(file)) return res.writeHead(404).end();
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] ?? 'text/plain', 'Cache-Control': 'no-store' });
   createReadStream(file).pipe(res);

@@ -170,4 +170,4 @@ document.addEventListener('visibilitychange', () => {
 });
 
 if (code) load();
-else message('Hola, soy GoPet', 'Para ver cómo van tus mascotas, abrí el enlace que te mandaron.');
+else location.replace('/');

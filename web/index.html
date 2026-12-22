@@ -3,44 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GoPet</title>
-  <meta name="description" content="Mirá cómo va el cuidado de las mascotas.">
-  <meta name="robots" content="noindex, nofollow">
+  <title>GoPet: enterate de cada paseo, comida y remedio</title>
+  <meta name="description" content="Armás las tareas de tus mascotas, quien las cuida las tilda y te llega un aviso. App para Android.">
+  <link rel="canonical" href="https://gopet.gothy.xyz/">
   <meta property="og:title" content="GoPet">
-  <meta property="og:description" content="Mirá cómo va el cuidado de las mascotas.">
+  <meta property="og:description" content="Enterate de cada paseo, comida y remedio de tus mascotas. App para Android.">
+  <meta property="og:url" content="https://gopet.gothy.xyz/">
   <meta name="theme-color" content="#EAF2EC" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0F2620" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
 </head>
 <body>
-  <main id="page" hidden>
-    <header>
-      <h1 id="name"></h1>
-      <ul id="pets" aria-label="Mascotas"></ul>
-      <nav aria-label="Día">
-        <h2 id="day" aria-live="polite"></h2>
-        <button id="prev" type="button" aria-label="Día anterior"><svg viewBox="0 0 24 24"><path d="M14.5 6 8.5 12 14.5 18"/></svg></button>
-        <button id="next" type="button" aria-label="Día siguiente"><svg viewBox="0 0 24 24"><path d="M9.5 6 15.5 12 9.5 18"/></svg></button>
-      </nav>
-      <div id="trail" aria-hidden="true"></div>
-      <p id="progress" aria-live="polite"></p>
-    </header>
-    <div id="list"></div>
-    <p id="state" role="status"></p>
+  <main id="home">
+    <div id="intro">
+      <p id="brand"><img src="/icon.svg" alt="" width="56" height="56">GoPet</p>
+      <h1>Enterate de cada paseo, comida y remedio</h1>
+      <p id="lead">Armás las tareas de tus mascotas. Quien las cuida las tilda y a vos te llega el aviso.</p>
+      <a class="primary" href="/GoPet.apk">Descargar para Android</a>
+      <p id="help">Desde Android 8. Al abrir el archivo, el celular te va a pedir permiso para instalarlo.</p>
+    </div>
+    <section id="demo" aria-labelledby="demoTitle">
+      <h2 id="demoTitle">Así se tilda. Probá.</h2>
+      <ul>
+        <li><label class="task">
+          <svg class="kind" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 7.5A4 4 0 1 1 3.5 7.5A4 4 0 1 1 11.5 7.5ZM10.3 10.3C14 14 10 18 14 19.5C17 20.5 18 18 18 15.5M20.3 13.2A2.3 2.3 0 1 1 15.7 13.2A2.3 2.3 0 1 1 20.3 13.2Z"/></svg>
+          <span><strong>Paseo</strong>Luna y Poncho</span>
+          <input type="checkbox" class="stamp" checked>
+        </label></li>
+        <li><label class="task">
+          <svg class="kind" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12H20.5L18.5 19H5.5ZM6.5 11.8C8 6 16 6 17.5 11.8"/></svg>
+          <span><strong>Comida</strong>Luna y Poncho</span>
+          <input type="checkbox" class="stamp">
+        </label></li>
+        <li><label class="task">
+          <svg class="kind" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.8 3.2 20.8 15.2A4 4 0 0 1 15.2 20.8L3.2 8.8A4 4 0 0 1 8.8 3.2ZM14.8 9.2 9.2 14.8"/></svg>
+          <span><strong>Pastilla</strong>Poncho</span>
+          <input type="checkbox" class="stamp">
+        </label></li>
+      </ul>
+    </section>
   </main>
-  <main id="message">
-    <img src="/icon.svg" alt="" width="104" height="104">
-    <h1 id="messageTitle">Buscando las tareas…</h1>
-    <p id="messageText"></p>
-    <button id="retry" type="button" class="primary" hidden>Probar de nuevo</button>
-  </main>
-  <dialog id="viewer" aria-label="Foto o video">
-    <div id="file"></div>
-    <p id="caption"></p>
-    <button id="close" type="button" class="primary">Cerrar</button>
-  </dialog>
-  <noscript>Para ver las tareas hace falta JavaScript.</noscript>
 </body>
 </html>

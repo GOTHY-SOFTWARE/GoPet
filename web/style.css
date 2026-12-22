@@ -81,3 +81,24 @@ dialog p { margin: .75rem 0; font-weight: 700; }
   .stamp.new svg { animation: stamp .36s cubic-bezier(.3, 1.6, .5, 1); }
   @keyframes stamp { from { transform: rotate(-12deg) scale(1.5); opacity: 0; } }
 }
+
+/* La portada, con la descarga. */
+#home { min-height: 100vh; min-height: 100svh; max-width: 68rem; margin: 0 auto; padding: 2rem 1.5rem 3rem; display: grid; align-content: center; gap: 3rem; }
+#brand { display: flex; align-items: center; gap: .75rem; font-size: 1.5rem; font-weight: 900; margin-bottom: 1.5rem; }
+#lead { max-width: 30rem; margin: 1rem 0 1.75rem; font-size: 1.1875rem; }
+#help { max-width: 26rem; margin-top: 1rem; color: var(--muted); }
+a.primary { display: inline-flex; align-items: center; text-decoration: none; }
+#demo { margin: 0; }
+#demo h2 { font-size: 1.25rem; margin-bottom: .75rem; }
+#demo .task { cursor: pointer; }
+#demo strong { color: var(--text); }
+input.stamp { appearance: none; margin: 0; cursor: pointer; }
+input.stamp:checked { border-color: var(--pine); background: url(/icon.svg) center / 104%; }
+@media (min-width: 56rem) {
+  #home { grid-template-columns: 1fr 24rem; align-items: center; gap: 5rem; }
+  #home h1 { font-size: 3.5rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  input.stamp:checked { animation: press .3s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes press { from { transform: scale(1.3); } }
+}
