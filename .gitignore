@@ -1,0 +1,11 @@
+# Salida de la compilación
+build/
+dist/
+*.apk
+*.idsig
+
+# Clave de firma del APK: NUNCA subirla
+signing/
+*.jks
+*.keystore
+keystore.properties
